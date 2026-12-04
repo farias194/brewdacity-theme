@@ -42,11 +42,14 @@
             {%- endif -%}
         {%- endcase -%}
       {%- endfor -%}
+
+      {% render 'generic-content-blocks', section: section, types: 'image' %}
     </div>
   </div>
 </section>
 
-{% schema %}{
+{% schema %}
+{
   "name": "t:sections.main_404.name",
   "settings": [
     {
@@ -211,6 +214,25 @@
           "info": "Leave blank to link to the home page."
         }
       ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        }
+      ]
     }
-  ]
-}{% endschema %}
+  ],
+  "max_blocks": 12
+}
+{% endschema %}

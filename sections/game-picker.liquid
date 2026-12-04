@@ -16,6 +16,8 @@
         {%- endif -%}
       {%- endfor -%}
 
+      {% render 'generic-content-blocks', section: section, types: 'text,button,image' %}
+
       <div class="game-mosaic">
         {%- for block in section.blocks -%}
           {%- if block.type == 'game' -%}
@@ -34,9 +36,10 @@
   </section>
 {%- endif -%}
 
-{% schema %}{
+{% schema %}
+{
   "name": "t:sections.game_picker.name",
-  "max_blocks": 14,
+  "max_blocks": 25,
   "settings": [
     {
       "type": "header",
@@ -192,6 +195,75 @@
           "default": "small"
         }
       ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add your text.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to the home page."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "ink",
+              "label": "Ink"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            }
+          ],
+          "default": "ink"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        }
+      ]
     }
   ],
   "presets": [
@@ -252,4 +324,5 @@
       ]
     }
   ]
-}{% endschema %}
+}
+{% endschema %}

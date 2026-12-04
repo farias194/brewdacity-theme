@@ -14,6 +14,8 @@
       {%- endif -%}
     </div>
 
+    {% render 'generic-content-blocks', section: section, types: 'text,button,image' %}
+
     {%- if collection != blank and collection.products.size > 0 -%}
       <div class="product-grid">
         {%- for product in collection.products limit: section.settings.products_to_show -%}
@@ -32,7 +34,8 @@
   </div>
 </section>
 
-{% schema %}{
+{% schema %}
+{
   "name": "t:sections.featured_collection.name",
   "settings": [
     {
@@ -163,6 +166,75 @@
           "default": "New in the shop"
         }
       ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add your text.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to the home page."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "ink",
+              "label": "Ink"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            }
+          ],
+          "default": "ink"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        }
+      ]
     }
   ],
   "presets": [
@@ -174,5 +246,7 @@
         }
       ]
     }
-  ]
-}{% endschema %}
+  ],
+  "max_blocks": 13
+}
+{% endschema %}

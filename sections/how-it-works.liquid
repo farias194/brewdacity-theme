@@ -32,6 +32,7 @@
               {%- endif -%}
           {%- endcase -%}
         {%- endfor -%}
+        {% render 'generic-content-blocks', section: section, types: 'button,image' %}
       </div>
 
       <div class="stair">
@@ -52,9 +53,10 @@
   </section>
 {%- endif -%}
 
-{% schema %}{
+{% schema %}
+{
   "name": "t:sections.how_it_works.name",
-  "max_blocks": 14,
+  "max_blocks": 21,
   "settings": [
     {
       "type": "header",
@@ -186,6 +188,62 @@
           "default": "Preorder or buy sealed product any hour, at retail price."
         }
       ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to the home page."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "ink",
+              "label": "Ink"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            }
+          ],
+          "default": "ink"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Image description"
+        }
+      ]
     }
   ],
   "presets": [
@@ -222,4 +280,5 @@
       ]
     }
   ]
-}{% endschema %}
+}
+{% endschema %}

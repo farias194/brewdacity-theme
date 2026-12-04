@@ -142,6 +142,42 @@ ol {
   color: var(--sec-heading, inherit);
 }
 
+/* Optional Text / Button / Image blocks shared by sections ---------------- */
+
+.content-blocks {
+  display: grid;
+  gap: var(--sec-gap, 1.5rem);
+  margin-top: var(--sec-gap, 1.5rem);
+}
+
+.content-block {
+  margin: 0;
+}
+
+.content-block--text {
+  max-width: 60ch;
+}
+
+.content-block--text .rte > :last-child {
+  margin-bottom: 0;
+}
+
+.content-block--image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--radius-lg);
+}
+
+.not-found__inner .content-blocks {
+  width: 100%;
+}
+
+.cafe__extra {
+  grid-column: 1 / -1;
+}
+
 .section--flush {
   padding-top: 0;
 }
@@ -3119,6 +3155,10 @@ body:has(.site-header--overlay) .hero {
   }
 
   .cafe__note {
+    grid-column: 1 / 6;
+  }
+
+  .cafe__extra {
     grid-column: 1 / 6;
   }
 

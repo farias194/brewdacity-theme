@@ -1,0 +1,75 @@
+{%- comment -%}
+  Optional Text / Button / Image blocks shared by sections that don't already
+  have their own version of that block type.
+
+  Usage — pass the types the section does NOT render itself:
+
+    {% render 'generic-content-blocks', section: section, types: 'button,image' %}
+
+  An optional `extra_class` is added to the wrapper, for sections that need to
+  place the group inside their grid (for example the café note column).
+
+  The wrapper only renders when at least one matching block has content, so a
+  section without these blocks keeps its original spacing exactly.
+{%- endcomment -%}
+{%- liquid
+  assign allowed = types | default: 'text,button,image' | split: ','
+  assign has_content = false
+  for block in section.blocks
+    if allowed contains block.type
+      case block.type
+        when 'text'
+          if block.settings.text != blank
+            assign has_content = true
+          endif
+        when 'button'
+          if block.settings.label != blank
+            assign has_content = true
+          endif
+        when 'image'
+          if block.settings.image != blank
+            assign has_content = true
+          endif
+      endcase
+    endif
+  endfor
+-%}
+{%- if has_content -%}
+  <div class="content-blocks{% if extra_class != blank %} {{ extra_class }}{% endif %}">
+    {%- for block in section.blocks -%}
+      {%- if allowed contains block.type -%}
+        {%- case block.type -%}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <div class="content-block content-block--text" {{ block.shopify_attributes }}>
+                <div class="rte">{{ block.settings.text }}</div>
+              </div>
+            {%- endif -%}
+          {%- when 'button' -%}
+            {%- if block.settings.label != blank -%}
+              {%- assign button_link = block.settings.link | default: routes.root_url -%}
+              <div class="content-block content-block--button" {{ block.shopify_attributes }}>
+                <a class="button button--{{ block.settings.style | default: 'ink' }}" href="{{ button_link }}">
+                  {{ block.settings.label | escape }}
+                </a>
+              </div>
+            {%- endif -%}
+          {%- when 'image' -%}
+            {%- if block.settings.image != blank -%}
+              {%- assign image_alt = block.settings.alt | default: block.settings.image.alt | default: shop.name -%}
+              <div class="content-block content-block--image" {{ block.shopify_attributes }}>
+                {{ block.settings.image
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360, 540, 720, 900, 1200',
+                    sizes: '(min-width: 861px) 50vw, 90vw',
+                    alt: image_alt
+                }}
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}
