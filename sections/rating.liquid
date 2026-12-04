@@ -4,11 +4,10 @@
     assign rating_link = settings.social_google_reviews
   endif
   assign rating_count_value = settings.rating_count | escape
-  assign rating_text = section.settings.text | escape | replace: '[count]', rating_count_value
   assign rating_value_escaped = settings.rating_value | escape
 -%}
 
-<section class="section section--tight">
+<section class="section" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap rating">
     <h2 class="visually-hidden">{{ 'rating.heading' | t }}</h2>
     <p class="rating__number">
@@ -17,41 +16,153 @@
     </p>
 
     <div class="rating__copy">
-      {%- if rating_text != blank -%}
-        <p class="lede">{{ rating_text | newline_to_br }}</p>
-      {%- endif -%}
-
-      {%- if rating_link != blank and section.settings.link_label != blank -%}
-        <a class="rating__link" href="{{ rating_link }}" target="_blank" rel="noopener noreferrer">
-          {{ section.settings.link_label | escape }}
-        </a>
-      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              {%- assign rating_text = block.settings.text | escape | replace: '[count]', rating_count_value -%}
+              <p class="lede" {{ block.shopify_attributes }}>{{ rating_text | newline_to_br }}</p>
+            {%- endif -%}
+          {%- when 'link' -%}
+            {%- if rating_link != blank and block.settings.label != blank -%}
+              <a class="rating__link" href="{{ rating_link }}" target="_blank" rel="noopener noreferrer" {{ block.shopify_attributes }}>
+                {{ block.settings.label | escape }}
+              </a>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
     </div>
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.rating.name",
   "settings": [
     {
-      "type": "textarea",
-      "id": "text",
-      "label": "Supporting text",
-      "default": "Rated by our regulars across [count] Google reviews. Owner-run, and everyone’s invited.",
-      "info": "Use [count] where the review count should appear. The big number and link come from Theme settings > Rating."
+      "type": "header",
+      "content": "Spacing"
     },
     {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Number size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
+    }
+  ],
+  "blocks": [
+    {
       "type": "text",
-      "id": "link_label",
-      "label": "Link label",
-      "default": "Read the reviews"
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Rated by our regulars across [count] Google reviews. Owner-run, and everyone’s invited.",
+          "info": "Use [count] where the review count should appear. The big number and link come from Theme settings > Rating."
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Review link",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Link label",
+          "default": "Read the reviews"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.rating.presets.name"
+      "name": "t:sections.rating.presets.name",
+      "blocks": [
+        {
+          "type": "text"
+        },
+        {
+          "type": "link"
+        }
+      ]
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

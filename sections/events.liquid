@@ -8,15 +8,21 @@
   endfor
 -%}
 
-<section class="section events" id="events">
+<section class="section events" id="events" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap events__grid">
     <div class="events__intro">
-      {%- if section.settings.heading != blank -%}
-        <h2>{{ section.settings.heading | escape }}</h2>
-      {%- endif -%}
-      {%- if section.settings.intro != blank -%}
-        <p class="lede">{{ section.settings.intro | escape | newline_to_br }}</p>
-      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'heading' -%}
+            {%- if block.settings.text != blank -%}
+              <h2 {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+            {%- endif -%}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <p class="lede" {{ block.shopify_attributes }}>{{ block.settings.text | escape | newline_to_br }}</p>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
 
       {%- if proof_count > 0 -%}
         <div class="proof">
@@ -68,29 +74,126 @@
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.events.name",
-  "max_blocks": 20,
+  "max_blocks": 32,
   "settings": [
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "This week at the tables"
+      "type": "header",
+      "content": "Spacing"
     },
     {
-      "type": "textarea",
-      "id": "intro",
-      "label": "Intro",
-      "default": "Every skill level is welcome. Day and time details are placeholders."
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 14,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 9.4
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.5
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between tickets",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.1
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Heading size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
     }
   ],
   "blocks": [
     {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Heading",
+          "default": "This week at the tables"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Every skill level is welcome. Day and time details are placeholders."
+        }
+      ]
+    },
+    {
       "type": "event",
       "name": "Event",
-      "limit": 12,
+      "limit": 16,
       "settings": [
         {
           "type": "text",
@@ -144,7 +247,7 @@
     {
       "type": "proof",
       "name": "Proof chip",
-      "limit": 8,
+      "limit": 10,
       "settings": [
         {
           "type": "text",
@@ -159,6 +262,12 @@
     {
       "name": "t:sections.events.presets.name",
       "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
         {
           "type": "event",
           "settings": {
@@ -213,5 +322,4 @@
       ]
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

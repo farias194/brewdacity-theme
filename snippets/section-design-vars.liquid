@@ -1,0 +1,67 @@
+{%- comment -%}
+  Emits the CSS declarations for a section's design settings: spacing, colors
+  and typography.
+
+  Usage — render it straight into a style attribute:
+
+    <section style="{% render 'section-design-vars', section: section %}">
+
+  Every declaration is optional. base.css always provides a fallback, so a
+  section without a value keeps the original design and, for colors, keeps
+  following the light/dark palette instead of freezing a light color.
+
+  Shopify returns "rgba(0,0,0,0)" (not blank) when a merchant clears a color, so
+  each color is normalised before it is emitted. Clearing a color therefore falls
+  back to the theme token instead of setting invisible text.
+
+  Settings read here, when the section schema defines them:
+
+    padding_top, padding_bottom, content_gap, height   (rem)
+    background, text_color, heading_color, accent_color
+    heading_scale, body_scale                          (multiplier, 1 = design default)
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign declarations = ''
+
+  if s.padding_top != nil
+    assign declarations = declarations | append: '--sec-pad-top:' | append: s.padding_top | append: 'rem;'
+  endif
+  if s.padding_bottom != nil
+    assign declarations = declarations | append: '--sec-pad-bottom:' | append: s.padding_bottom | append: 'rem;'
+  endif
+  if s.content_gap != nil
+    assign declarations = declarations | append: '--sec-gap:' | append: s.content_gap | append: 'rem;'
+  endif
+  if s.height != nil
+    assign declarations = declarations | append: '--sec-height:' | append: s.height | append: 'rem;'
+  endif
+
+  assign check_bg = s.background | default: '' | remove: ' ' | downcase
+  unless check_bg == '' or check_bg == 'rgba(0,0,0,0)' or check_bg == 'transparent'
+    assign declarations = declarations | append: '--sec-bg:' | append: s.background | append: ';'
+  endunless
+
+  assign check_ink = s.text_color | default: '' | remove: ' ' | downcase
+  unless check_ink == '' or check_ink == 'rgba(0,0,0,0)' or check_ink == 'transparent'
+    assign declarations = declarations | append: '--sec-ink:' | append: s.text_color | append: ';'
+  endunless
+
+  assign check_heading = s.heading_color | default: '' | remove: ' ' | downcase
+  unless check_heading == '' or check_heading == 'rgba(0,0,0,0)' or check_heading == 'transparent'
+    assign declarations = declarations | append: '--sec-heading:' | append: s.heading_color | append: ';'
+  endunless
+
+  assign check_accent = s.accent_color | default: '' | remove: ' ' | downcase
+  unless check_accent == '' or check_accent == 'rgba(0,0,0,0)' or check_accent == 'transparent'
+    assign declarations = declarations | append: '--sec-accent:' | append: s.accent_color | append: ';'
+  endunless
+
+  if s.heading_scale != nil and s.heading_scale != 1
+    assign declarations = declarations | append: '--sec-heading-scale:' | append: s.heading_scale | append: ';'
+  endif
+  if s.body_scale != nil and s.body_scale != 1
+    assign declarations = declarations | append: '--sec-body-scale:' | append: s.body_scale | append: ';'
+  endif
+-%}
+{{- declarations -}}

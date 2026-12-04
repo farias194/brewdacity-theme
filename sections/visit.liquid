@@ -1,16 +1,35 @@
 {%- liquid
-  assign directions = section.settings.directions_link
+  assign map_block = nil
+  assign button_block = nil
+  for block in section.blocks
+    case block.type
+      when 'image'
+        if map_block == nil
+          assign map_block = block
+        endif
+      when 'button'
+        if button_block == nil
+          assign button_block = block
+        endif
+    endcase
+  endfor
+
+  assign directions = button_block.settings.link
   if directions == blank and settings.store_address != blank
     assign address_query = settings.store_address | newline_to_br | replace: '<br />', ', ' | replace: '<br>', ', ' | strip_html | strip | url_encode
     assign directions = 'https://www.google.com/maps/search/?api=1&query=' | append: address_query
   endif
-  assign map_alt = section.settings.map_image.alt | default: section.settings.heading
+  assign map_alt = map_block.settings.image.alt | default: shop.name
 -%}
 
-<section class="section" id="visit">
+<section class="section" id="visit" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap visit">
     <div class="visit__details">
-      <h2>{{ section.settings.heading | escape }}</h2>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'heading' and block.settings.text != blank -%}
+          <h2 {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+        {%- endif -%}
+      {%- endfor -%}
 
       <address class="visit__contact">
         {%- if settings.store_address != blank -%}
@@ -28,31 +47,35 @@
     </div>
 
     <div class="visit__side">
-      {%- if section.settings.notice != blank -%}
-        <div class="visit__notice">
-          <p>{{ section.settings.notice | escape | newline_to_br }}</p>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'text' and block.settings.text != blank -%}
+          <div class="visit__notice" {{ block.shopify_attributes }}>
+            <p>{{ block.settings.text | escape | newline_to_br }}</p>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if map_block != nil -%}
+        <div class="visit__map{% if map_block.settings.image != blank %} visit__map--image{% endif %}" {{ map_block.shopify_attributes }}>
+          {%- if map_block.settings.image != blank -%}
+            {{ map_block.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                widths: '480, 720, 960, 1200',
+                sizes: '(min-width: 861px) 55vw, 90vw',
+                alt: map_alt
+            }}
+          {%- else -%}
+            <p>{{ map_block.settings.placeholder | default: 'Map goes here. Add a static map image, or use the directions link.' | escape | newline_to_br }}</p>
+          {%- endif -%}
         </div>
       {%- endif -%}
 
-      <div class="visit__map{% if section.settings.map_image != blank %} visit__map--image{% endif %}">
-        {%- if section.settings.map_image != blank -%}
-          {{ section.settings.map_image
-            | image_url: width: 1200
-            | image_tag:
-              loading: 'lazy',
-              widths: '480, 720, 960, 1200',
-              sizes: '(min-width: 861px) 55vw, 90vw',
-              alt: map_alt
-          }}
-        {%- else -%}
-          <p>{{ section.settings.map_placeholder | escape | newline_to_br }}</p>
-        {%- endif -%}
-      </div>
-
-      {%- if directions != blank and section.settings.directions_label != blank -%}
-        <div class="visit__actions">
+      {%- if directions != blank and button_block != nil and button_block.settings.label != blank -%}
+        <div class="visit__actions" {{ button_block.shopify_attributes }}>
           <a class="button button--outline" href="{{ directions }}" target="_blank" rel="noopener noreferrer">
-            {{ section.settings.directions_label | escape }}
+            {{ button_block.settings.label | escape }}
             {% render 'icon', name: 'external' %}
           </a>
         </div>
@@ -61,60 +84,175 @@
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.visit.name",
   "settings": [
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Visit"
+      "type": "header",
+      "content": "Spacing"
     },
     {
-      "type": "textarea",
-      "id": "notice",
-      "label": "Notice",
-      "info": "Use for holiday closures or one-off changes. Leave blank to hide.",
-      "default": ""
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.5
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.5
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.4
     },
     {
       "type": "header",
-      "content": "Map"
+      "content": "Colors"
     },
     {
-      "type": "image_picker",
-      "id": "map_image",
-      "label": "Map image",
-      "info": "A static map image, not an embed. No third-party scripts are loaded."
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background."
     },
     {
-      "type": "textarea",
-      "id": "map_placeholder",
-      "label": "Map placeholder text",
-      "default": "Map goes here. Add a static map image, or use the directions link."
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "info": "Leave empty to use the theme color."
     },
     {
-      "type": "url",
-      "id": "directions_link",
-      "label": "Directions link",
-      "info": "Leave blank to generate a Google Maps search from the store address."
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Heading size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Heading",
+          "default": "Visit"
+        }
+      ]
     },
     {
       "type": "text",
-      "id": "directions_label",
-      "label": "Directions button label",
-      "default": "Get directions"
+      "name": "Notice",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Notice",
+          "info": "Use for holiday closures or one-off changes.",
+          "default": ""
+        }
+      ]
     },
     {
-      "type": "paragraph",
-      "content": "Address, phone, email and hours come from Theme settings > Store information."
+      "type": "image",
+      "name": "Map",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Map image",
+          "info": "A static map image, not an embed. No third-party scripts are loaded."
+        },
+        {
+          "type": "textarea",
+          "id": "placeholder",
+          "label": "Map placeholder text",
+          "default": "Map goes here. Add a static map image, or use the directions link."
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Directions button",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Button label",
+          "default": "Get directions"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Directions link",
+          "info": "Leave blank to generate a Google Maps search from the store address."
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.visit.presets.name"
+      "name": "t:sections.visit.presets.name",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "button"
+        }
+      ]
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

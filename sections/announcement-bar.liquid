@@ -1,5 +1,10 @@
 {%- if section.settings.show_announcement and section.settings.message != blank -%}
-  <div class="announcement-bar" role="region" aria-label="{{ 'general.announcement' | t }}">
+  <div
+    class="announcement-bar"
+    role="region"
+    aria-label="{{ 'general.announcement' | t }}"
+    style="{% render 'section-design-vars', section: section %}"
+  >
     <div class="wrap">
       {%- if section.settings.link != blank -%}
         <a href="{{ section.settings.link }}">{{ section.settings.message | escape }}</a>
@@ -10,8 +15,7 @@
   </div>
 {%- endif -%}
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.announcement_bar.name",
   "settings": [
     {
@@ -31,7 +35,65 @@
       "id": "link",
       "label": "Link",
       "info": "The whole message becomes the link. Leave blank for plain text."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 0.5
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 0.5
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#FFCB47"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#25211D"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Links",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Text size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

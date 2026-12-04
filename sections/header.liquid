@@ -8,6 +8,12 @@
   assign cart_aria_template = 'general.cart_aria' | t: count: '[[count]]'
 -%}
 
+<style>
+  #shopify-section-{{ section.id }} {
+    {% render 'section-design-vars', section: section %}
+  }
+</style>
+
 <header class="site-header{% if overlay %} site-header--overlay{% endif %}">
   <div class="wrap site-header__inner">
     <a class="site-header__logo" href="{{ routes.root_url }}">
@@ -122,8 +128,7 @@
   {%- endif -%}
 </noscript>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.header.name",
   "settings": [
     {
@@ -142,7 +147,84 @@
     {
       "type": "paragraph",
       "content": "The header is part of the Header group, so it stays consistent across pages. Edit the menu in Online Store > Navigation."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Header height",
+      "min": 3,
+      "max": 7,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.8
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background. The transparent header over the hero ignores this."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Cart button",
+      "default": "#FFCB47"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Logo size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Menu and cart size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

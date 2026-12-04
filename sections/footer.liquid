@@ -11,6 +11,12 @@
   endif
 -%}
 
+<style>
+  #shopify-section-{{ section.id }} {
+    {% render 'section-design-vars', section: section %}
+  }
+</style>
+
 <footer class="site-footer">
   <div class="wrap">
     {%- if section.settings.statement != blank -%}
@@ -151,6 +157,90 @@
       "id": "legal_text",
       "label": "Legal line",
       "default": "Independent trading card shop and café."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 3.1
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.8
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#25211D"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#F7F3E8"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "default": "#FFCB47"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#F05A28"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Statement size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Column text size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
     }
   ]
 }

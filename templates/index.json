@@ -2,11 +2,77 @@
   "sections": {
     "hero": {
       "type": "hero",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "hero_badge": {
+          "type": "badge"
+        },
+        "hero_word_pull": {
+          "type": "word",
+          "settings": {
+            "text": "Pull."
+          }
+        },
+        "hero_word_sip": {
+          "type": "word",
+          "settings": {
+            "text": "Sip."
+          }
+        },
+        "hero_word_play": {
+          "type": "word",
+          "settings": {
+            "text": "Play."
+          }
+        },
+        "hero_text": {
+          "type": "text",
+          "settings": {
+            "text": "Reserve the newest sets at retail price, pick them up at the shop, and crack them open with a drink in hand."
+          }
+        },
+        "hero_button_shop": {
+          "type": "button",
+          "settings": {
+            "label": "Shop preorders",
+            "style": "primary"
+          }
+        },
+        "hero_button_events": {
+          "type": "button",
+          "settings": {
+            "label": "See what’s on",
+            "style": "outline"
+          }
+        },
+        "hero_sticker": {
+          "type": "sticker",
+          "settings": {
+            "text": "Order online, pick up in store"
+          }
+        }
+      },
+      "block_order": [
+        "hero_badge",
+        "hero_word_pull",
+        "hero_word_sip",
+        "hero_word_play",
+        "hero_text",
+        "hero_button_shop",
+        "hero_button_events",
+        "hero_sticker"
+      ]
     },
     "featured_preorder": {
       "type": "featured-preorder",
+      "settings": {},
       "blocks": {
+        "rail_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "More to grab"
+          }
+        },
         "demo_one_piece": {
           "type": "demo",
           "settings": {
@@ -45,16 +111,29 @@
         }
       },
       "block_order": [
+        "rail_heading",
         "demo_one_piece",
         "demo_magic",
         "demo_lorcana",
         "demo_pokemon"
-      ],
-      "settings": {}
+      ]
     },
     "how_it_works": {
       "type": "how-it-works",
+      "settings": {},
       "blocks": {
+        "how_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Order ahead. Stay for the game."
+          }
+        },
+        "how_text": {
+          "type": "text",
+          "settings": {
+            "text": "Online ordering keeps the shelves yours when the doors are closed. The shop is still where the fun happens."
+          }
+        },
         "step_1": {
           "type": "step",
           "settings": {
@@ -78,15 +157,23 @@
         }
       },
       "block_order": [
+        "how_heading",
+        "how_text",
         "step_1",
         "step_2",
         "step_3"
-      ],
-      "settings": {}
+      ]
     },
     "game_picker": {
       "type": "game-picker",
+      "settings": {},
       "blocks": {
+        "games_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Pick your game"
+          }
+        },
         "game_pokemon": {
           "type": "game",
           "settings": {
@@ -137,34 +224,56 @@
         }
       },
       "block_order": [
+        "games_heading",
         "game_pokemon",
         "game_one_piece",
         "game_magic",
         "game_lorcana",
         "game_yugioh",
         "game_supplies"
-      ],
-      "settings": {}
+      ]
     },
     "cafe": {
       "type": "cafe",
+      "settings": {},
       "blocks": {
+        "cafe_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Gamers need a refill."
+          }
+        },
+        "cafe_text": {
+          "type": "text",
+          "settings": {
+            "text": "Premium coffee blends, ethically sourced, plus a few drinks you won’t find anywhere else. Order at the counter and take it to your table."
+          }
+        },
+        "cafe_photo": {
+          "type": "image"
+        },
+        "cafe_menu_title": {
+          "type": "menu_title",
+          "settings": {
+            "text": "At the counter"
+          }
+        },
         "drink_drip": {
-          "type": "item",
+          "type": "menu_item",
           "settings": {
             "name": "Drip coffee",
             "price": "$3.00"
           }
         },
         "drink_latte": {
-          "type": "item",
+          "type": "menu_item",
           "settings": {
             "name": "Latte",
             "price": "$5.00"
           }
         },
         "drink_black_lightning": {
-          "type": "item",
+          "type": "menu_item",
           "settings": {
             "name": "Black Lightning",
             "note": "Fizzy signature with pop rocks and sparkles.",
@@ -172,7 +281,7 @@
           }
         },
         "food_tres_leches": {
-          "type": "item",
+          "type": "menu_item",
           "settings": {
             "name": "Tres leches",
             "price": "$5.00"
@@ -180,16 +289,32 @@
         }
       },
       "block_order": [
+        "cafe_heading",
+        "cafe_text",
+        "cafe_photo",
+        "cafe_menu_title",
         "drink_drip",
         "drink_latte",
         "drink_black_lightning",
         "food_tres_leches"
-      ],
-      "settings": {}
+      ]
     },
     "events": {
       "type": "events",
+      "settings": {},
       "blocks": {
+        "events_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "This week at the tables"
+          }
+        },
+        "events_text": {
+          "type": "text",
+          "settings": {
+            "text": "Every skill level is welcome. Day and time details are placeholders."
+          }
+        },
         "event_commander": {
           "type": "event",
           "settings": {
@@ -243,6 +368,8 @@
         }
       },
       "block_order": [
+        "events_heading",
+        "events_text",
         "event_commander",
         "event_pokemon",
         "event_one_piece",
@@ -250,20 +377,77 @@
         "proof_fair_prices",
         "proof_prizing",
         "proof_coffee"
-      ],
-      "settings": {}
+      ]
     },
     "rating": {
       "type": "rating",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "rating_text": {
+          "type": "text",
+          "settings": {
+            "text": "Rated by our regulars across [count] Google reviews. Owner-run, and everyone’s invited."
+          }
+        },
+        "rating_link": {
+          "type": "link",
+          "settings": {
+            "label": "Read the reviews"
+          }
+        }
+      },
+      "block_order": [
+        "rating_text",
+        "rating_link"
+      ]
     },
     "visit": {
       "type": "visit",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "visit_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Visit"
+          }
+        },
+        "visit_map": {
+          "type": "image"
+        },
+        "visit_directions": {
+          "type": "button",
+          "settings": {
+            "label": "Get directions"
+          }
+        }
+      },
+      "block_order": [
+        "visit_heading",
+        "visit_map",
+        "visit_directions"
+      ]
     },
     "newsletter": {
       "type": "newsletter",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "newsletter_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "Release and event news, no noise."
+          }
+        },
+        "newsletter_text": {
+          "type": "text",
+          "settings": {
+            "text": "One email when a set drops or a tournament lands. That’s it."
+          }
+        }
+      },
+      "block_order": [
+        "newsletter_heading",
+        "newsletter_text"
+      ]
     }
   },
   "order": [

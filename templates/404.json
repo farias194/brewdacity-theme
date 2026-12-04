@@ -2,7 +2,43 @@
   "sections": {
     "main": {
       "type": "main-404",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "nf_code": {
+          "type": "code",
+          "settings": {
+            "text": "404"
+          }
+        },
+        "nf_heading": {
+          "type": "heading",
+          "settings": {
+            "text": "This page went looking for a rare card."
+          }
+        },
+        "nf_text": {
+          "type": "text",
+          "settings": {
+            "text": "The page you're looking for doesn't exist. Try the shop, or search for what you need."
+          }
+        },
+        "nf_search": {
+          "type": "search"
+        },
+        "nf_button": {
+          "type": "button",
+          "settings": {
+            "label": "Back to the shop"
+          }
+        }
+      },
+      "block_order": [
+        "nf_code",
+        "nf_heading",
+        "nf_text",
+        "nf_search",
+        "nf_button"
+      ]
     }
   },
   "order": [

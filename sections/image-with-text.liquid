@@ -1,15 +1,18 @@
 {%- liquid
-  assign button_link = section.settings.button_link
-  if button_link == blank
-    assign button_link = routes.all_products_collection_url
-  endif
-  assign image_alt = section.settings.image.alt | default: section.settings.heading
+  assign image_block = nil
+  for block in section.blocks
+    if block.type == 'image' and image_block == nil
+      assign image_block = block
+    endif
+  endfor
+  assign image_alt = image_block.settings.image.alt | default: shop.name
 -%}
-<section class="section">
+
+<section class="section" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap image-with-text{% if section.settings.image_position == 'right' %} image-with-text--reverse{% endif %}">
-    <div class="image-with-text__media">
-      {%- if section.settings.image != blank -%}
-        {{ section.settings.image
+    <div class="image-with-text__media" {% if image_block != nil %}{{ image_block.shopify_attributes }}{% endif %}>
+      {%- if image_block != nil and image_block.settings.image != blank -%}
+        {{ image_block.settings.image
           | image_url: width: 1100
           | image_tag:
             loading: 'lazy',
@@ -24,75 +27,233 @@
     </div>
 
     <div class="image-with-text__content">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="image-with-text__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {%- endif -%}
-      {%- if section.settings.heading != blank -%}
-        <h2>{{ section.settings.heading | escape }}</h2>
-      {%- endif -%}
-      {%- if section.settings.text != blank -%}
-        <div class="rte">{{ section.settings.text }}</div>
-      {%- endif -%}
-      {%- if section.settings.button_label != blank -%}
-        <a class="button button--ink" href="{{ button_link }}">{{ section.settings.button_label | escape }}</a>
-      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'eyebrow' -%}
+            {%- if block.settings.text != blank -%}
+              <p class="image-with-text__eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          {%- when 'heading' -%}
+            {%- if block.settings.text != blank -%}
+              <h2 {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+            {%- endif -%}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <div class="rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+            {%- endif -%}
+          {%- when 'button' -%}
+            {%- if block.settings.label != blank -%}
+              {%- assign button_link = block.settings.link | default: routes.all_products_collection_url -%}
+              <a class="button button--ink" href="{{ button_link }}" {{ block.shopify_attributes }}>
+                {{ block.settings.label | escape }}
+              </a>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
     </div>
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.image_with_text.name",
   "settings": [
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Image"
+      "type": "header",
+      "content": "Spacing"
     },
     {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "The shop"
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.5
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "A table for everyone"
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4.5
     },
     {
-      "type": "richtext",
-      "id": "text",
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
       "label": "Text",
-      "default": "<p>Tell the story behind the shop, the tables, or the people who make it feel like home.</p>"
+      "info": "Leave empty to use the theme color."
     },
     {
-      "type": "text",
-      "id": "button_label",
-      "label": "Button label",
-      "default": "Browse the shop"
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "info": "Leave empty to use the theme color."
     },
     {
-      "type": "url",
-      "id": "button_link",
-      "label": "Button link"
+      "type": "color",
+      "id": "accent_color",
+      "label": "Links",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Heading size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Layout"
     },
     {
       "type": "select",
       "id": "image_position",
       "label": "Image position",
       "options": [
-        { "value": "left", "label": "Left" },
-        { "value": "right", "label": "Right" }
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
       ],
       "default": "left"
     }
   ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    },
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Eyebrow",
+          "default": "The shop"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Heading",
+          "default": "A table for everyone"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Tell the story behind the shop, the tables, or the people who make it feel like home.</p>"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Browse the shop"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to all products."
+        }
+      ]
+    }
+  ],
   "presets": [
     {
-      "name": "t:sections.image_with_text.presets.name"
+      "name": "t:sections.image_with_text.presets.name",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "eyebrow"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
     }
   ]
-}
-{% endschema %}
+}{% endschema %}

@@ -51,16 +51,17 @@
     --fs-stat: calc(clamp(7rem, 26vw, 19rem) * var(--type-scale));
     --fs-footer: calc(clamp(2rem, 6.5vw, 5rem) * var(--type-scale));
 
-    --max-width: {{ settings.max_width }}px;
-    --logo-width: {{ settings.logo_width }}px;
-    --gutter: 24px;
-    --header-height: 76px;
-    --section-y: 52px;
-    --radius: {{ settings.radius }}px;
-    --radius-lg: calc(var(--radius) + 6px);
-    --radius-pill: 999px;
-    --border-width: {{ settings.border_width }}px;
-    --shadow-offset: {% if settings.shadow_style == 'hard' %}10px{% else %}0px{% endif %};
+    --max-width: {{ settings.max_width | divided_by: 16.0 }}rem;
+    --logo-width: {{ settings.logo_width | divided_by: 16.0 }}rem;
+    --gutter: clamp(1.25rem, 3vw, 1.5rem);
+    --header-height: 4.8rem;
+    --section-y: 3.25rem;
+    --sec-space: 1;
+    --radius: {{ settings.radius | divided_by: 16.0 }}rem;
+    --radius-lg: calc(var(--radius) + 0.375rem);
+    --radius-pill: 999rem;
+    --border-width: {{ settings.border_width | divided_by: 16.0 }}rem;
+    --shadow-offset: {% if settings.shadow_style == 'hard' %}0.625rem{% else %}0rem{% endif %};
     --tilt: {{ settings.tilt_amount }};
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   }

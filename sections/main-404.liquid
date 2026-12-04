@@ -1,37 +1,216 @@
-{% comment %}
-  Placeholder template: functional, styled with the Brewdacity tokens, and kept
-  intentionally simple for a later design pass. Do not treat this markup as the
-  final visual design for this page type.
-{% endcomment %}
-<section class="not-found">
+{%- comment %}
+  404 page content. Every piece is a block so the copy can be edited, removed
+  or reordered in the theme editor instead of living in the language file.
+{% endcomment -%}
+<section class="not-found" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap">
     <div class="not-found__inner">
-      <p class="not-found__code" aria-hidden="true">404</p>
-      <h1 class="not-found__title">{{ 'not_found.title' | t }}</h1>
-      <p>{{ 'not_found.text' | t }}</p>
-
-      <form class="search-page__form" action="{{ routes.search_url }}" method="get" role="search">
-        <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
-        <input
-          id="NotFoundSearch"
-          type="search"
-          name="q"
-          placeholder="{{ 'not_found.search_placeholder' | t }}"
-          autocomplete="off"
-        >
-        <button class="button button--ink" type="submit">{{ 'search.submit' | t }}</button>
-      </form>
-
-      <div class="not-found__actions">
-        <a class="button button--outline" href="{{ routes.root_url }}">{{ 'not_found.shop' | t }}</a>
-      </div>
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'code' -%}
+            {%- if block.settings.text != blank -%}
+              <p class="not-found__code" aria-hidden="true" {{ block.shopify_attributes }}>
+                {{ block.settings.text | escape }}
+              </p>
+            {%- endif -%}
+          {%- when 'heading' -%}
+            {%- if block.settings.text != blank -%}
+              <h1 class="not-found__title" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h1>
+            {%- endif -%}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}
+              <p {{ block.shopify_attributes }}>{{ block.settings.text | escape | newline_to_br }}</p>
+            {%- endif -%}
+          {%- when 'search' -%}
+            <form class="search-page__form" action="{{ routes.search_url }}" method="get" role="search" {{ block.shopify_attributes }}>
+              <label class="visually-hidden" for="NotFoundSearch">{{ 'search.title' | t }}</label>
+              <input
+                id="NotFoundSearch"
+                type="search"
+                name="q"
+                placeholder="{{ block.settings.placeholder | escape }}"
+                autocomplete="off"
+              >
+              <button class="button button--ink" type="submit">{{ block.settings.submit_label | escape }}</button>
+            </form>
+          {%- when 'button' -%}
+            {%- if block.settings.label != blank -%}
+              {%- assign button_link = block.settings.link | default: routes.root_url -%}
+              <div class="not-found__actions" {{ block.shopify_attributes }}>
+                <a class="button button--outline" href="{{ button_link }}">{{ block.settings.label | escape }}</a>
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
     </div>
   </div>
 </section>
 
-{% schema %}
-{
+{% schema %}{
   "name": "t:sections.main_404.name",
-  "settings": []
-}
-{% endschema %}
+  "settings": [
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "info": "Leave empty to use the theme background."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headings",
+      "info": "Leave empty to use the theme color."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "404 accent",
+      "default": "#C8381A"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Heading size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
+    }
+  ],
+  "blocks": [
+    {
+      "type": "code",
+      "name": "404 number",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "404"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Heading",
+          "default": "This page went looking for a rare card."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "The page you're looking for doesn't exist. Try the shop, or search for what you need."
+        }
+      ]
+    },
+    {
+      "type": "search",
+      "name": "Search form",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Placeholder",
+          "default": "Search the shop"
+        },
+        {
+          "type": "text",
+          "id": "submit_label",
+          "label": "Button label",
+          "default": "Search"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Back to the shop"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to the home page."
+        }
+      ]
+    }
+  ]
+}{% endschema %}

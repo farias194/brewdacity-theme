@@ -6,7 +6,7 @@ of the approved visual design: same grid, type scale, colors, asymmetric rhythm,
 hard shadows, rotated cards, café band, event tickets, rating number and visit
 block.
 
-Version **1.0.1**. No build step, no jQuery, no CSS framework, no third-party
+Version **1.1.0**. No build step, no jQuery, no CSS framework, no third-party
 scripts. CSS and JavaScript are plain files in `assets/`, and every piece of shop
 content is editable from the Shopify theme editor.
 
@@ -27,6 +27,14 @@ content is editable from the Shopify theme editor.
 ---
 
 ### Changelog
+
+**1.1.0** — Sections are now built from blocks. Every visible piece of copy is a
+block that can be added, removed, duplicated or reordered in the theme editor, and
+each section gained **Spacing**, **Colors** and **Typography** settings. The 404
+page is now block-based and its editor label is **404 page content** instead of
+`404`. All hard-coded `px` spacing and sizing moved to `rem`, breakpoints to `em`,
+and theme tokens (page width, radius, border, shadow) are emitted in `rem`. Range
+steps were normalised so `shopify theme check` stays clean.
 
 **1.0.1** — Removed invalid URL *schema defaults* (`#shop`, `#events`) that caused
 Shopify to reject the Hero and Game picker schemas in the theme editor. The
@@ -94,7 +102,7 @@ shopify theme check --path brewdacity-theme
 `shopify theme dev` opens a preview URL and a theme-editor link. Log in to Shopify
 when prompted. To install manually, zip the **contents** of `brewdacity-theme/`
 (not the enclosing folder) and use **Online Store → Themes → Add theme → Upload
-zip file**. The packaged `Brewdacity-1.0.1.zip` in the parent folder is ready for
+zip file**. A packaged zip can be produced with `shopify theme package` and is ready for
 that flow; the source of truth is always the folder.
 
 After installing, open **Customize** and check the Home page, Header group and
@@ -264,7 +272,7 @@ each group to what it changes.
 | Colors | `color_bg`, `color_surface`, `color_ink`, `color_muted`, `color_line`, `color_cobalt`, `color_powder`, `color_tomato`, `color_tomato_text`, `color_butter`, `color_red`, `color_hero_bg`, `color_hero_ink`, `color_ok`, `color_low`, `color_preorder` | Every brand token in the light palette. Status colors are separate from brand accents. |
 | Dark mode | `enable_dark_mode`, `dark_bg`, `dark_surface`, `dark_ink`, `dark_muted`, `dark_line`, `dark_tomato_text`, `dark_ok`, `dark_low`, `dark_preorder` | The dark palette. Applied with `prefers-color-scheme: dark`; can be overridden with `data-theme`. |
 | Typography | `use_hosted_fonts`, `type_scale`, `body_scale` | Self-hosted Unbounded/Montserrat or the system stack; heading and body size scales. |
-| Layout and effects | `max_width`, `radius`, `border_width`, `shadow_style`, `tilt_amount`, `animations` | 1200px page width by default, card radius, 3px ink borders, hard offset/no shadow, sitewide tilt multiplier (0 = off) and entrance animations. |
+| Layout and effects | `max_width`, `radius`, `border_width`, `shadow_style`, `tilt_amount`, `animations` | 75rem page width by default, card radius, 0.1875rem ink borders, hard offset/no shadow, sitewide tilt multiplier (0 = off) and entrance animations. All are written to CSS in `rem`. |
 | Store information | `store_address`, `store_phone`, `store_email`, `store_timezone`, `hours_*` | Footer, Visit, LocalBusiness JSON-LD and the open-now badge. |
 | Social and community | `social_instagram`, `social_discord`, `social_facebook`, `social_google_reviews` | Footer social links and `sameAs` in JSON-LD. Blank hides a link. |
 | Rating | `rating_value`, `rating_count`, `rating_link` | The large rating number, review count and link used by the Rating section. |
@@ -275,6 +283,11 @@ each group to what it changes.
 The design tokens are emitted as CSS custom properties by
 `snippets/css-variables.liquid` and consumed by `assets/base.css`. Changing a
 theme setting changes the whole theme without touching code.
+
+Sections add their own **Spacing**, **Colors** and **Typography** settings on top
+of the theme tokens. `snippets/section-design-vars.liquid` writes those values as
+scoped custom properties, and the theme token is always the fallback. Leave a
+section color empty to keep following light/dark mode.
 
 ---
 
@@ -298,16 +311,35 @@ selector, and use the section list on the left.
 Header and footer are edited separately in the **Header** and **Footer** section
 groups. Changes there apply to every page.
 
+### How every section is built
+
+Each section is a container for **blocks**. A block is one piece of content: a
+heading, a paragraph, a button, an image, a menu item, an event and so on. Add,
+remove, duplicate and reorder them with the block list in the theme editor. The
+section's own settings are for design, not copy:
+
+- **Spacing** — top and bottom space (in `rem`) and the gap between blocks.
+- **Colors** — background, text, headings and accent. Leave a color empty to keep
+  the theme palette, including dark mode.
+- **Typography** — heading and body size multipliers.
+
+The home page content you see on install lives in `templates/index.json`, and
+adding the section from **Add section** seeds the same starter blocks from the
+section preset. Either way, the blocks stay ordinary editable blocks: removing
+every one really does empty the section.
+
 ### Hero
 
-- Edit the three headline words and each word's color.
-- Edit the subhead, both button labels and both links.
-- **Badge fallback text** is what appears before/without JavaScript.
-- **Open text** and **Closed text** are fully editable. Use `[[time]]` in the open
-  text where the closing time should appear, e.g. `Open now until [[time]]`.
-- Toggle the sticker and edit its text.
-- Upload a **Hero photo** to replace the SVG hex wall. If you keep the SVG, its
-  five colors are editable in the section.
+The hero is assembled from blocks: **Open-now badge**, **Headline word** (one per
+word, with an optional color), **Text**, **Button** (primary or outline) and
+**Sticker**. Words, texts and buttons keep their block order.
+
+- The badge's fallback text is what appears before/without JavaScript. **Open
+  text** and **Closed text** are editable; use `[[time]]` where the closing time
+  should appear, e.g. `Open now until [[time]]`.
+- Buttons with no link fall back to `#shop` (primary) or `#events` (outline).
+- The **Artwork** settings hold the hero photo and the five hex-wall colors, plus
+  **Show the hero artwork** to hide it completely.
 
 The badge's real state comes from **Theme settings → Store information → Hours**
 and timezone. It is not a manually set "open" toggle.
@@ -318,36 +350,41 @@ and timezone. It is not a manually set "open" toggle.
   card artwork), status, title, price and a reserve/add button. A single-variant
   available product adds directly; a multi-variant product links to its page.
 - **More to grab:** pick a **Collection**. Up to eight products appear. If you pick
-  only a collection, its first product becomes the big card.
+  only a collection, its first product becomes the big card. The rail title is a
+  **Heading** block.
 - **Chips** come from `game:` tags or `custom.game`. The **All** label and the two
   sort labels are editable, and both controls can be turned off.
 - **Demo preview:** if no product and no collection are selected, the section shows
-  the approved demo content. The demo title, price, link and four **Demo list item**
-  blocks are all editable and are hidden as soon as you pick real data.
+  the approved demo content. The demo title, price, link and **Demo list item**
+  blocks are all editable and are hidden as soon as you pick real data. Add up to
+  sixteen demo rows.
 - The rail's quick add uses `/cart/add.js`; the button label and status are
   accessible.
 
 ### How it works
 
-Heading, lede and up to four **Step** blocks. Blocks can be reordered; the
-staircase alternates border colors automatically.
+**Heading**, **Text** and **Step** blocks. Blocks can be reordered; the staircase
+alternates border colors automatically.
 
 ### Game picker
 
-Up to eight **Game** blocks. Each has a title, link, palette color (red, butter,
-cobalt, powder blue, tomato, surface) and a size (large, wide, small). The default
-six recreate the design's mosaic. When the default six are present, the fifth
-wide tile spans the final row's larger share so the mosaic stays balanced.
+A **Heading** block plus **Game tile** blocks. Each tile has a title, link,
+palette color (red, butter, cobalt, powder blue, tomato, surface) and a size
+(large, wide, small). The default six recreate the design's mosaic. When the
+default six are present, the fifth wide tile spans the final row's larger share so
+the mosaic stays balanced.
 
 ### Café
 
-Edit the heading, intro, background color, menu card background/text colors, menu card title and optional photo.
-Menu blocks are either:
+Blocks are **Heading**, **Text**, **Photo**, **Menu card title**, **Menu
+subheading** and **Menu item**:
 
 - **Menu item** — name, optional note and a free-text price (e.g. `$3.00`).
 - **Menu subheading** — e.g. "Drinks" or "Pastries".
+- The section's **Colors** settings cover the band background, text, headings and
+  the menu card's background/text.
 
-If all blocks are removed, the menu card is hidden.
+If all menu blocks are removed, the menu card is hidden.
 
 ### Events
 
@@ -355,20 +392,22 @@ If all blocks are removed, the menu card is hidden.
   date (`YYYY-MM-DD`), **Hide past events** and **Pause this event**.
 - With **Hide past events** on, the event disappears after its date. The date is
   only used for this check; the visible day label remains yours to write.
+- **Heading** and **Text** blocks make up the intro.
 - **Proof chip** blocks fill the rotated chips under the intro. They render in
   their own group, so the event order is independent of the chips.
 - The intro is sticky on desktop and becomes static on smaller screens.
 
 ### Rating
 
-The large number and count come from **Theme settings → Rating**. The supporting
-text and link label are section settings. Use `[count]` in the text; it is replaced
-with the review count. The link is hidden when no rating link is set.
+The large number and count come from **Theme settings → Rating**. Add **Text**
+blocks for the supporting copy and a **Review link** block for the label. Use
+`[count]` in the text; it is replaced with the review count. The link is hidden
+when no rating link is set.
 
 ### Visit
 
-- Heading, notice (for holiday closures), static map image or placeholder text,
-  directions link and button label are section settings.
+- Blocks are **Heading**, **Notice** (for holiday closures), **Map** and
+  **Directions button**. Remove the Map block to drop the map entirely.
 - Address, phone, email and the hours table come from **Theme settings → Store
   information**. There is no hard-coded address or hours in the section.
 - The map is an image, never an embed. The directions link opens Google Maps in a
@@ -376,28 +415,30 @@ with the review count. The link is hidden when no rating link is set.
 
 ### Newsletter band
 
-Heading, text and the tagged customer form. The form tags new customers
-`newsletter`; see the setup section.
+**Heading** and **Text** blocks plus the tagged customer form. The form tags new
+customers `newsletter`; see the setup section.
 
 ### Header and footer
 
-- **Header:** logo, menu, cart count, transparent-over-hero option. The transparent
-  option only applies to the home page. The open-now badge deliberately lives in
-  the hero, not the header.
-- **Announcement bar:** message, optional link, show/hide. It is off by default like
-  the design.
+- **Header:** logo, menu, cart count, transparent-over-hero option, plus **Spacing**,
+  **Colors** and **Typography** settings (header height, logo size, cart button).
+  The transparent option only applies to the home page. The open-now badge
+  deliberately lives in the hero, not the header.
+- **Announcement bar:** message, optional link, show/hide, plus color and spacing
+  settings. It is off by default like the design.
 - **Footer:** statement, newsletter, social links, footer menu, contact and legal
-  line. Social links come from theme settings; the footer menu is a Shopify menu.
+  line, plus **Spacing**, **Colors** and **Typography** settings. Social links come
+  from theme settings; the footer menu is a Shopify menu.
 
 ### Adding, removing and reordering
 
 Use **Add section** to insert any preset section: Hero, Featured preorder, How it
 works, Game picker, Café, Events, Rating, Visit, Newsletter band, Rich text, Image
 with text, Featured collection. Use the drag handles to reorder; remove sections
-with the trash icon. Blocks inside a section can be reordered the same way.
-
-If you remove a section that owns an anchor (`#shop`, `#cafe`, `#events`,
-`#visit`), update any hero buttons, game tiles or menu links that pointed there.
+with the **…** menu next to the section name (or the trash icon in the section
+panel). Blocks inside a section can be added, removed and reordered the same way.
+Every merchant-addable section now starts from a preset so it looks finished, and
+every block in it stays fully editable.
 
 ---
 
@@ -406,10 +447,10 @@ If you remove a section that owns an anchor (`#shop`, `#cafe`, `#events`,
 These sections are available under **Add section** and can be used on any JSON
 template:
 
-- **Rich text** — heading, rich-text body, narrow/wide, left/center.
-- **Image with text** — image, eyebrow, heading, rich text, button, image side.
-- **Featured collection** — collection, product count, view-all link and a real
-  empty state.
+- **Rich text** — Heading and Text blocks; narrow/wide and left/center.
+- **Image with text** — Image, Eyebrow, Heading, Text and Button blocks; image side.
+- **Featured collection** — Heading block, collection, product count, view-all link
+  and a real empty state.
 - **Custom Liquid** — for developers only. It has **no preset**, so merchants
   cannot add it from the editor; it is added through template JSON or by a
   developer. It renders only the Liquid you provide.
@@ -442,7 +483,13 @@ Product and collection cards share `snippets/product-card.liquid`; statuses shar
   font stacks, type scales, page width, logo width, radius, border, shadow and tilt
   as custom properties in a `<style>` block in the head.
 - `assets/base.css` is a single vanilla stylesheet. It is mobile-first: the base
-  rules target small screens and `min-width: 861px` adds the desktop grids.
+  rules target small screens and `min-width: 53.8125em` (861px at the default font
+  size) adds the desktop grids.
+- Units: spacing and sizing use `rem`, media queries use `em`, and fluid type uses
+  `clamp()`. There are no hard-coded `px` values in the stylesheet. Each section
+  writes its own spacing, color and type settings as CSS custom properties through
+  `snippets/section-design-vars.liquid`; every property falls back to the theme
+  token, so sections without the settings keep the original design.
 - Sticky and decorative tilt effects switch off on small screens. Setting
   **Tilt amount** to `0` removes every rotation, including the desktop ones.
 - Fonts are self-hosted and preloaded; the hero SVG and image `width`/`height`
@@ -560,6 +607,7 @@ brewdacity-theme/
 │                                customers, password, gift card
 ├── snippets/
 │   ├── css-variables.liquid
+│   ├── section-design-vars.liquid
 │   ├── meta-tags.liquid
 │   ├── local-business-jsonld.liquid
 │   ├── icon.liquid
@@ -657,17 +705,21 @@ Those flows depend on store configuration described above.
 
 ## Troubleshooting
 
-**The theme editor shows a 404 section and no Hero.**
-The 404 section belongs to the **404 template**, not the home page. In the theme
-editor, open the template dropdown at the top center and choose **Home page**.
-The home template order is Hero → Featured preorder → How it works → Game picker →
-Café → Events → Rating → Visit → Newsletter. The 404 section is the core content
-of the 404 page; it is intentionally part of that template and is not on the home
-page.
+**The theme editor shows a "404 page content" section and no Hero.**
+You are editing the **404 page** template, not the home page. The template
+selector is the dropdown in the top center of the editor; it currently reads
+**404 page**. Choose **Home page** and the Hero is first. The home template order
+is Hero → Featured preorder → How it works → Game picker → Café → Events → Rating
+→ Visit → Newsletter.
+
+Shopify requires every theme to ship a 404 template, so **404 page** cannot be
+deleted from the template list. Its content is the **404 page content** section,
+and every piece of that page — the 404 number, heading, text, search form and
+button — is an editable block. Remove the blocks you do not want; removing the
+whole section would leave the 404 page with only the header and footer.
 
 If **Home page** is selected and the Hero is still missing, the installed theme is
-the older 1.0.0 build whose Hero schema contained invalid URL defaults. Install
-**1.0.1** (the archive in this folder) and refresh the editor.
+an older build. Install the current build and refresh the editor.
 
 **The theme editor shows a blank home page.**
 Check that `templates/index.json` is present and that the Home page template is

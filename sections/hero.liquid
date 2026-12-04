@@ -1,69 +1,110 @@
 {%- liquid
-  assign show_badge = section.settings.show_badge
-  assign primary_link = section.settings.primary_link | default: '#shop'
-  assign secondary_link = section.settings.secondary_link | default: '#events'
+  assign badge_block = nil
+  assign sticker_block = nil
+  assign word_count = 0
   assign hero_alt = section.settings.hero_image.alt | default: shop.name
+
+  for block in section.blocks
+    case block.type
+      when 'badge'
+        if badge_block == nil
+          assign badge_block = block
+        endif
+      when 'sticker'
+        if sticker_block == nil
+          assign sticker_block = block
+        endif
+      when 'word'
+        assign word_count = word_count | plus: 1
+    endcase
+  endfor
+
 -%}
 {%- assign hours_json = '' -%}
-{%- if show_badge -%}
+{%- if badge_block != nil -%}
   {%- capture hours_json -%}{% render 'hours-data' %}{%- endcapture -%}
 {%- endif -%}
 
-<section class="hero" aria-labelledby="HeroTitle-{{ section.id }}">
+<section class="hero" style="{% render 'section-design-vars', section: section %}">
   <div class="wrap hero__grid">
     <div class="hero__content">
-      {%- if show_badge -%}
-        <span class="badge" data-status-badge>
+      {%- if badge_block != nil -%}
+        <span class="badge" data-status-badge {{ badge_block.shopify_attributes }}>
           <span class="badge__dot" data-status-dot aria-hidden="true"></span>
           <span
             data-open-status
             data-hours="{{ hours_json | strip | escape }}"
-            data-open-template="{{ section.settings.badge_open_text | escape }}"
-            data-closed-template="{{ section.settings.badge_closed_text | escape }}"
+            data-open-template="{{ badge_block.settings.open_text | escape }}"
+            data-closed-template="{{ badge_block.settings.closed_text | escape }}"
             aria-live="polite"
-          >{{ section.settings.badge_text | default: 'Check today’s hours' | escape }}</span>
+          >{{ badge_block.settings.fallback_text | default: 'Check today’s hours' | escape }}</span>
         </span>
       {%- endif -%}
 
       <h1 class="hero__title" id="HeroTitle-{{ section.id }}">
-        {%- if section.settings.word_1 != blank -%}
-          <span class="hero__word" style="color: {{ section.settings.word_1_color }};">{{ section.settings.word_1 | escape }}</span>
-        {%- endif -%}
-        {%- if section.settings.word_2 != blank -%}
-          <span class="hero__word" style="color: {{ section.settings.word_2_color }};">{{ section.settings.word_2 | escape }}</span>
-        {%- endif -%}
-        {%- if section.settings.word_3 != blank -%}
-          <span class="hero__word" style="color: {{ section.settings.word_3_color }};">{{ section.settings.word_3 | escape }}</span>
+        {%- if word_count > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'word' -%}
+              {%- assign word_color = block.settings.color | default: '' | remove: ' ' | downcase -%}
+              <span
+                class="hero__word"
+                {% unless word_color == '' or word_color == 'rgba(0,0,0,0)' or word_color == 'transparent' %}style="color: {{ block.settings.color }};"{% endunless %}
+                {{ block.shopify_attributes }}
+              >{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          <span class="hero__word">{{ shop.name | escape }}</span>
         {%- endif -%}
       </h1>
 
-      {%- if section.settings.subhead != blank -%}
-        <p class="hero__text">{{ section.settings.subhead | escape | newline_to_br }}</p>
-      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'text' and block.settings.text != blank -%}
+          <p class="hero__text" {{ block.shopify_attributes }}>{{ block.settings.text | escape | newline_to_br }}</p>
+        {%- endif -%}
+      {%- endfor -%}
 
-      {%- if section.settings.primary_label != blank or section.settings.secondary_label != blank -%}
+      {%- assign has_buttons = false -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'button' and block.settings.label != blank -%}
+          {%- assign has_buttons = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if has_buttons -%}
         <div class="hero__buttons">
-          {%- if section.settings.primary_label != blank -%}
-            <a class="button button--primary" href="{{ primary_link }}">
-              {{ section.settings.primary_label | escape }}
-            </a>
-          {%- endif -%}
-          {%- if section.settings.secondary_label != blank -%}
-            <a class="button button--outline" href="{{ secondary_link }}">
-              {{ section.settings.secondary_label | escape }}
-            </a>
-          {%- endif -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'button' and block.settings.label != blank -%}
+              {%- assign button_link = block.settings.link -%}
+              {%- if button_link == blank -%}
+                {%- if block.settings.style == 'primary' -%}
+                  {%- assign button_link = '#shop' -%}
+                {%- else -%}
+                  {%- assign button_link = '#events' -%}
+                {%- endif -%}
+              {%- endif -%}
+              <a
+                class="button button--{{ block.settings.style | default: 'outline' }}"
+                href="{{ button_link }}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.label | escape }}
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
         </div>
       {%- endif -%}
     </div>
   </div>
 
-  {%- if section.settings.show_sticker and section.settings.sticker_text != blank -%}
-    <div class="hero__sticker">{{ section.settings.sticker_text | escape | newline_to_br }}</div>
+  {%- if sticker_block != nil and sticker_block.settings.text != blank -%}
+    <div class="hero__sticker" {{ sticker_block.shopify_attributes }}>
+      {{ sticker_block.settings.text | escape | newline_to_br }}
+    </div>
   {%- endif -%}
 
-  <div class="hero__art">
-    {%- if section.settings.hero_image != blank -%}
+  {%- if section.settings.show_art -%}
+    <div class="hero__art">
+      {%- if section.settings.hero_image != blank -%}
       {{ section.settings.hero_image
         | image_url: width: 1200
         | image_tag:
@@ -74,146 +115,112 @@
           class: 'hero__image',
           alt: hero_alt
       }}
-    {%- else -%}
-      {% render 'hex-art',
-        red: section.settings.hex_red,
-        gray: section.settings.hex_gray,
-        dark_panel: section.settings.hex_dark,
-        light: section.settings.hex_light,
-        ink: section.settings.hex_ink,
-        alt: section.settings.hex_alt
-      %}
-    {%- endif -%}
-  </div>
+      {%- else -%}
+        {% render 'hex-art',
+          red: section.settings.hex_red,
+          gray: section.settings.hex_gray,
+          dark_panel: section.settings.hex_dark,
+          light: section.settings.hex_light,
+          ink: section.settings.hex_ink,
+          alt: section.settings.hex_alt
+        %}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
 </section>
 
 {% schema %}
 {
   "name": "t:sections.hero.name",
+  "max_blocks": 16,
   "settings": [
     {
       "type": "header",
-      "content": "Headline"
+      "content": "Spacing"
     },
     {
-      "type": "text",
-      "id": "word_1",
-      "label": "First word",
-      "default": "Pull."
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 0,
+      "max": 12,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 7.5
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 0,
+      "max": 16,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 12.5
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Space between blocks",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "rem",
+      "default": 1.5
+    },
+    {
+      "type": "header",
+      "content": "Colors"
     },
     {
       "type": "color",
-      "id": "word_1_color",
-      "label": "First word color",
-      "default": "#FFCB47"
-    },
-    {
-      "type": "text",
-      "id": "word_2",
-      "label": "Second word",
-      "default": "Sip."
+      "id": "background",
+      "label": "Background",
+      "default": "#25211D"
     },
     {
       "type": "color",
-      "id": "word_2_color",
-      "label": "Second word color",
+      "id": "text_color",
+      "label": "Text",
       "default": "#F7F3E8"
     },
     {
-      "type": "text",
-      "id": "word_3",
-      "label": "Third word",
-      "default": "Play."
-    },
-    {
       "type": "color",
-      "id": "word_3_color",
-      "label": "Third word color",
-      "default": "#F05A28"
-    },
-    {
-      "type": "textarea",
-      "id": "subhead",
-      "label": "Subhead",
-      "default": "Reserve the newest sets at retail price, pick them up at the shop, and crack them open with a drink in hand."
+      "id": "accent_color",
+      "label": "Accent (sticker)",
+      "default": "#FFCB47"
     },
     {
       "type": "header",
-      "content": "Buttons"
+      "content": "Typography"
     },
     {
-      "type": "text",
-      "id": "primary_label",
-      "label": "Primary button label",
-      "default": "Shop preorders"
+      "type": "range",
+      "id": "heading_scale",
+      "label": "Heading size",
+      "min": 0.7,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 1
     },
     {
-      "type": "url",
-      "id": "primary_link",
-      "label": "Primary button link",
-      "info": "Leave blank to link to the shop section (#shop)."
-    },
-    {
-      "type": "text",
-      "id": "secondary_label",
-      "label": "Secondary button label",
-      "default": "See what’s on"
-    },
-    {
-      "type": "url",
-      "id": "secondary_link",
-      "label": "Secondary button link",
-      "info": "Leave blank to link to the events section (#events)."
+      "type": "range",
+      "id": "body_scale",
+      "label": "Body size",
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.1,
+      "default": 1
     },
     {
       "type": "header",
-      "content": "Open-now badge"
+      "content": "Artwork"
     },
     {
       "type": "checkbox",
-      "id": "show_badge",
-      "label": "Show open-now badge",
+      "id": "show_art",
+      "label": "Show the hero artwork",
       "default": true
-    },
-    {
-      "type": "text",
-      "id": "badge_text",
-      "label": "Badge fallback text",
-      "default": "Check today’s hours",
-      "info": "Shown when JavaScript is off. The badge then swaps in the live open/closed state."
-    },
-    {
-      "type": "text",
-      "id": "badge_open_text",
-      "label": "Open text",
-      "default": "Open now until [[time]]",
-      "info": "Use [[time]] where the closing time should appear."
-    },
-    {
-      "type": "text",
-      "id": "badge_closed_text",
-      "label": "Closed text",
-      "default": "Closed right now"
-    },
-    {
-      "type": "header",
-      "content": "Sticker"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_sticker",
-      "label": "Show sticker",
-      "default": true
-    },
-    {
-      "type": "textarea",
-      "id": "sticker_text",
-      "label": "Sticker text",
-      "default": "Order online, pick up in store"
-    },
-    {
-      "type": "header",
-      "content": "Hexagon artwork"
     },
     {
       "type": "paragraph",
@@ -261,9 +268,161 @@
       "default": "#25211D"
     }
   ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Open-now badge",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "fallback_text",
+          "label": "Fallback text",
+          "default": "Check today’s hours",
+          "info": "Shown when JavaScript is off. The badge then swaps in the live open/closed state."
+        },
+        {
+          "type": "text",
+          "id": "open_text",
+          "label": "Open text",
+          "default": "Open now until [[time]]",
+          "info": "Use [[time]] where the closing time should appear."
+        },
+        {
+          "type": "text",
+          "id": "closed_text",
+          "label": "Closed text",
+          "default": "Closed right now"
+        }
+      ]
+    },
+    {
+      "type": "word",
+      "name": "Headline word",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Word",
+          "default": "Pull."
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Word color",
+          "info": "Leave empty to use the headline colors from the theme design."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Reserve the newest sets at retail price, pick them up at the shop, and crack them open with a drink in hand."
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop preorders"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank for the shop section (#shop) on the primary button or the events section (#events) on the outline button."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            }
+          ],
+          "default": "primary"
+        }
+      ]
+    },
+    {
+      "type": "sticker",
+      "name": "Sticker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Sticker text",
+          "default": "Order online, pick up in store"
+        }
+      ]
+    }
+  ],
   "presets": [
     {
-      "name": "t:sections.hero.presets.name"
+      "name": "t:sections.hero.presets.name",
+      "blocks": [
+        {
+          "type": "badge"
+        },
+        {
+          "type": "word",
+          "settings": {
+            "text": "Pull."
+          }
+        },
+        {
+          "type": "word",
+          "settings": {
+            "text": "Sip."
+          }
+        },
+        {
+          "type": "word",
+          "settings": {
+            "text": "Play."
+          }
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Shop preorders",
+            "style": "primary"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "See what’s on",
+            "style": "outline"
+          }
+        },
+        {
+          "type": "sticker"
+        }
+      ]
     }
   ]
 }
