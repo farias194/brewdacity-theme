@@ -1,8 +1,8 @@
 {%- liquid
   assign badge_block = nil
   assign sticker_block = nil
+  assign art_block = nil
   assign word_count = 0
-  assign hero_alt = section.settings.hero_image.alt | default: shop.name
 
   for block in section.blocks
     case block.type
@@ -14,11 +14,18 @@
         if sticker_block == nil
           assign sticker_block = block
         endif
+      when 'image'
+        if art_block == nil
+          assign art_block = block
+        endif
       when 'word'
         assign word_count = word_count | plus: 1
     endcase
   endfor
 
+  if art_block != nil
+    assign hero_alt = art_block.settings.image.alt | default: art_block.settings.alt | default: shop.name
+  endif
 -%}
 {%- assign hours_json = '' -%}
 {%- if badge_block != nil -%}
@@ -102,27 +109,27 @@
     </div>
   {%- endif -%}
 
-  {%- if section.settings.show_art -%}
-    <div class="hero__art">
-      {%- if section.settings.hero_image != blank -%}
-      {{ section.settings.hero_image
-        | image_url: width: 1200
-        | image_tag:
-          loading: 'eager',
-          fetchpriority: 'high',
-          widths: '400, 600, 800, 1000, 1200',
-          sizes: '(min-width: 861px) 52vw, 80vw',
-          class: 'hero__image',
-          alt: hero_alt
-      }}
+  {%- if art_block != nil -%}
+    <div class="hero__art" {{ art_block.shopify_attributes }}>
+      {%- if art_block.settings.image != blank -%}
+        {{ art_block.settings.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '400, 600, 800, 1000, 1200',
+            sizes: '(min-width: 861px) 52vw, 80vw',
+            class: 'hero__image',
+            alt: hero_alt
+        }}
       {%- else -%}
         {% render 'hex-art',
-          red: section.settings.hex_red,
-          gray: section.settings.hex_gray,
-          dark_panel: section.settings.hex_dark,
-          light: section.settings.hex_light,
-          ink: section.settings.hex_ink,
-          alt: section.settings.hex_alt
+          red: art_block.settings.hex_red,
+          gray: art_block.settings.hex_gray,
+          dark_panel: art_block.settings.hex_dark,
+          light: art_block.settings.hex_light,
+          ink: art_block.settings.hex_ink,
+          alt: art_block.settings.alt
         %}
       {%- endif -%}
     </div>
@@ -143,7 +150,7 @@
       "id": "padding_top",
       "label": "Top spacing",
       "min": 0,
-      "max": 12,
+      "max": 10,
       "step": 0.1,
       "unit": "rem",
       "default": 7.5
@@ -154,7 +161,7 @@
       "label": "Bottom spacing",
       "min": 0,
       "max": 16,
-      "step": 0.1,
+      "step": 0.5,
       "unit": "rem",
       "default": 12.5
     },
@@ -211,61 +218,6 @@
       "max": 1.4,
       "step": 0.1,
       "default": 1
-    },
-    {
-      "type": "header",
-      "content": "Artwork"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_art",
-      "label": "Show the hero artwork",
-      "default": true
-    },
-    {
-      "type": "paragraph",
-      "content": "Add a photo to replace the hexagon wall. The colors below only affect the SVG artwork."
-    },
-    {
-      "type": "image_picker",
-      "id": "hero_image",
-      "label": "Hero photo"
-    },
-    {
-      "type": "text",
-      "id": "hex_alt",
-      "label": "Hexagon artwork description",
-      "default": "Hexagon wall panels in red, grey and black, like the shop walls"
-    },
-    {
-      "type": "color",
-      "id": "hex_red",
-      "label": "Hexagon red",
-      "default": "#E4545B"
-    },
-    {
-      "type": "color",
-      "id": "hex_gray",
-      "label": "Hexagon grey",
-      "default": "#B9BCC2"
-    },
-    {
-      "type": "color",
-      "id": "hex_dark",
-      "label": "Hexagon dark panel",
-      "default": "#3A3633"
-    },
-    {
-      "type": "color",
-      "id": "hex_light",
-      "label": "Hexagon light outline",
-      "default": "#F7F3E8"
-    },
-    {
-      "type": "color",
-      "id": "hex_ink",
-      "label": "Hexagon center",
-      "default": "#25211D"
     }
   ],
   "blocks": [
@@ -375,6 +327,55 @@
           "default": "Order online, pick up in store"
         }
       ]
+    },
+    {
+      "type": "image",
+      "name": "Artwork",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Hero photo",
+          "info": "Add a photo to replace the hexagon wall. The colors below only affect the SVG artwork."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Artwork description",
+          "default": "Hexagon wall panels in red, grey and black, like the shop walls"
+        },
+        {
+          "type": "color",
+          "id": "hex_red",
+          "label": "Hexagon red",
+          "default": "#E4545B"
+        },
+        {
+          "type": "color",
+          "id": "hex_gray",
+          "label": "Hexagon grey",
+          "default": "#B9BCC2"
+        },
+        {
+          "type": "color",
+          "id": "hex_dark",
+          "label": "Hexagon dark panel",
+          "default": "#3A3633"
+        },
+        {
+          "type": "color",
+          "id": "hex_light",
+          "label": "Hexagon light outline",
+          "default": "#F7F3E8"
+        },
+        {
+          "type": "color",
+          "id": "hex_ink",
+          "label": "Hexagon center",
+          "default": "#25211D"
+        }
+      ]
     }
   ],
   "presets": [
@@ -421,6 +422,9 @@
         },
         {
           "type": "sticker"
+        },
+        {
+          "type": "image"
         }
       ]
     }

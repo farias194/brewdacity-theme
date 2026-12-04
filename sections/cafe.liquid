@@ -49,6 +49,8 @@
       {%- endif -%}
     {%- endfor -%}
 
+    {% render 'generic-content-blocks', section: section, types: 'button', extra_class: 'cafe__extra' %}
+
     {%- if photo_block != nil and photo_block.settings.image != blank -%}
       <div class="cafe__photo" {{ photo_block.shopify_attributes }}>
         {{ photo_block.settings.image
@@ -95,9 +97,10 @@
   </div>
 </section>
 
-{% schema %}{
+{% schema %}
+{
   "name": "t:sections.cafe.name",
-  "max_blocks": 40,
+  "max_blocks": 39,
   "settings": [
     {
       "type": "header",
@@ -108,7 +111,7 @@
       "id": "padding_top",
       "label": "Top spacing",
       "min": 0,
-      "max": 12,
+      "max": 10,
       "step": 0.1,
       "unit": "rem",
       "default": 5.6
@@ -118,7 +121,7 @@
       "id": "padding_bottom",
       "label": "Bottom spacing",
       "min": 0,
-      "max": 12,
+      "max": 10,
       "step": 0.1,
       "unit": "rem",
       "default": 7.5
@@ -278,6 +281,45 @@
           "default": "$3.00"
         }
       ]
+    },
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Leave blank to link to the home page."
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            {
+              "value": "ink",
+              "label": "Ink"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            }
+          ],
+          "default": "ink"
+        }
+      ]
     }
   ],
   "presets": [
@@ -337,4 +379,5 @@
       ]
     }
   ]
-}{% endschema %}
+}
+{% endschema %}

@@ -1,11 +1,20 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "hero",
-      "settings": {},
       "blocks": {
         "hero_badge": {
-          "type": "badge"
+          "type": "badge",
+          "settings": {}
         },
         "hero_word_pull": {
           "type": "word",
@@ -50,6 +59,10 @@
           "settings": {
             "text": "Order online, pick up in store"
           }
+        },
+        "hero_art": {
+          "type": "image",
+          "settings": {}
         }
       },
       "block_order": [
@@ -60,12 +73,13 @@
         "hero_text",
         "hero_button_shop",
         "hero_button_events",
-        "hero_sticker"
-      ]
+        "hero_sticker",
+        "hero_art"
+      ],
+      "settings": {}
     },
     "featured_preorder": {
       "type": "featured-preorder",
-      "settings": {},
       "blocks": {
         "rail_heading": {
           "type": "heading",
@@ -116,11 +130,11 @@
         "demo_magic",
         "demo_lorcana",
         "demo_pokemon"
-      ]
+      ],
+      "settings": {}
     },
     "how_it_works": {
       "type": "how-it-works",
-      "settings": {},
       "blocks": {
         "how_heading": {
           "type": "heading",
@@ -162,11 +176,11 @@
         "step_1",
         "step_2",
         "step_3"
-      ]
+      ],
+      "settings": {}
     },
     "game_picker": {
       "type": "game-picker",
-      "settings": {},
       "blocks": {
         "games_heading": {
           "type": "heading",
@@ -231,11 +245,11 @@
         "game_lorcana",
         "game_yugioh",
         "game_supplies"
-      ]
+      ],
+      "settings": {}
     },
     "cafe": {
       "type": "cafe",
-      "settings": {},
       "blocks": {
         "cafe_heading": {
           "type": "heading",
@@ -250,7 +264,8 @@
           }
         },
         "cafe_photo": {
-          "type": "image"
+          "type": "image",
+          "settings": {}
         },
         "cafe_menu_title": {
           "type": "menu_title",
@@ -297,11 +312,11 @@
         "drink_latte",
         "drink_black_lightning",
         "food_tres_leches"
-      ]
+      ],
+      "settings": {}
     },
     "events": {
       "type": "events",
-      "settings": {},
       "blocks": {
         "events_heading": {
           "type": "heading",
@@ -377,11 +392,11 @@
         "proof_fair_prices",
         "proof_prizing",
         "proof_coffee"
-      ]
+      ],
+      "settings": {}
     },
     "rating": {
       "type": "rating",
-      "settings": {},
       "blocks": {
         "rating_text": {
           "type": "text",
@@ -399,11 +414,11 @@
       "block_order": [
         "rating_text",
         "rating_link"
-      ]
+      ],
+      "settings": {}
     },
     "visit": {
       "type": "visit",
-      "settings": {},
       "blocks": {
         "visit_heading": {
           "type": "heading",
@@ -412,7 +427,8 @@
           }
         },
         "visit_map": {
-          "type": "image"
+          "type": "image",
+          "settings": {}
         },
         "visit_directions": {
           "type": "button",
@@ -425,11 +441,11 @@
         "visit_heading",
         "visit_map",
         "visit_directions"
-      ]
+      ],
+      "settings": {}
     },
     "newsletter": {
       "type": "newsletter",
-      "settings": {},
       "blocks": {
         "newsletter_heading": {
           "type": "heading",
@@ -447,7 +463,8 @@
       "block_order": [
         "newsletter_heading",
         "newsletter_text"
-      ]
+      ],
+      "settings": {}
     }
   },
   "order": [
