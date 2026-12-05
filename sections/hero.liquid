@@ -32,7 +32,10 @@
   {%- capture hours_json -%}{% render 'hours-data' %}{%- endcapture -%}
 {%- endif -%}
 
-<section class="hero" style="{% render 'section-design-vars', section: section %}">
+<section
+  class="hero{% if section.settings.background_image != blank %} hero--bg-image{% endif %}"
+  style="{% render 'section-design-vars', section: section %}{% if section.settings.background_image != blank %}--hero-bg-image: url('{{ section.settings.background_image | image_url: width: 2400 }}');{% endif %}--hero-overlay: {{ section.settings.background_overlay_color }};--hero-overlay-opacity: {{ section.settings.background_overlay_opacity | divided_by: 100.0 }};--hero-bg-position: {{ section.settings.background_position }};"
+>
   <div class="wrap hero__grid">
     <div class="hero__content">
       {%- if badge_block != nil -%}
@@ -196,6 +199,60 @@
       "id": "accent_color",
       "label": "Accent (sticker)",
       "default": "#FFCB47"
+    },
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image",
+      "info": "Replaces the background color behind the hero. Use the overlay below to keep the headline readable."
+    },
+    {
+      "type": "range",
+      "id": "background_overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "color",
+      "id": "background_overlay_color",
+      "label": "Overlay color",
+      "default": "#25211D"
+    },
+    {
+      "type": "select",
+      "id": "background_position",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
     },
     {
       "type": "header",

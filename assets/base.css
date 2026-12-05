@@ -688,6 +688,27 @@ body:has(.site-header--overlay) .hero {
   color: var(--sec-ink, var(--hero-ink));
 }
 
+.hero--bg-image {
+  background-image: var(--hero-bg-image);
+  background-position: var(--hero-bg-position, center);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.hero--bg-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--hero-overlay, var(--hero-bg));
+  opacity: var(--hero-overlay-opacity, 0.45);
+  pointer-events: none;
+}
+
+.hero--bg-image > .wrap {
+  z-index: 1;
+}
+
 .hero__grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
