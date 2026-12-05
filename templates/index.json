@@ -95,7 +95,7 @@
       ],
       "settings": {
         "padding_top": 7.5,
-        "padding_bottom": 16,
+        "padding_bottom": 12.5,
         "content_gap": 1.5,
         "background": "#25211d",
         "text_color": "#f7f3e8",
