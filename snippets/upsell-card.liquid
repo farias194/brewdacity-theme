@@ -1,0 +1,81 @@
+{%- comment -%}
+  Compact add-on card used by the product page upsell ("Complete the setup").
+
+  Params:
+    upsell_product  product  required
+    block           block    optional, for theme editor attributes
+    label           string   optional, e.g. "Staff pick"
+
+  Available single-variant products get a quick add that posts to /cart/add.js
+  through cart.js, so the drawer and count refresh exactly like every other
+  add-to-cart. The hidden `_upsell` property tags the line for reporting.
+{%- endcomment -%}
+{%- if upsell_product != blank -%}
+  {%- liquid
+    assign one_variant = false
+    if upsell_product.variants.size == 1
+      assign one_variant = true
+    endif
+    assign quick_variant = upsell_product.selected_or_first_available_variant
+    assign card_image = upsell_product.featured_image
+    assign card_alt = card_image.alt | default: upsell_product.title
+  -%}
+
+  <li class="upsell-card" {% if block != nil %}{{ block.shopify_attributes }}{% endif %}>
+    <a class="upsell-card__media" href="{{ upsell_product.url }}" tabindex="-1" aria-hidden="true">
+      {%- if card_image != blank -%}
+        {{ card_image
+          | image_url: width: 300
+          | image_tag:
+            loading: 'lazy',
+            widths: '120, 200, 300',
+            sizes: '4rem',
+            alt: card_alt
+        }}
+      {%- else -%}
+        <span class="upsell-card__placeholder"></span>
+      {%- endif -%}
+    </a>
+
+    <div class="upsell-card__body">
+      {%- if label != blank -%}
+        <span class="upsell-card__label">{{ label | escape }}</span>
+      {%- endif -%}
+      <a class="upsell-card__title" href="{{ upsell_product.url }}">{{ upsell_product.title | escape }}</a>
+      <div class="upsell-card__price">
+        {% render 'price', price: upsell_product.price, compare_at: upsell_product.compare_at_price, varies: upsell_product.price_varies %}
+      </div>
+    </div>
+
+    <div class="upsell-card__action">
+      {%- if upsell_product.available -%}
+        {%- if one_variant and quick_variant != nil -%}
+          <form
+            method="post"
+            action="{{ routes.cart_add_url }}"
+            data-add-to-cart
+            data-product-title="{{ upsell_product.title | escape }}"
+            data-loading-label="{{ 'general.loading' | t | escape }}"
+            data-added-message="{{ 'cart.added' | t | escape }}"
+          >
+            <input type="hidden" name="id" value="{{ quick_variant.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
+            <input type="hidden" name="properties[_upsell]" value="pdp_setup">
+            <button class="button button--small button--ink" type="submit" data-add-button>
+              <span data-add-label>{{ 'product.add_to_cart' | t }}</span>
+            </button>
+          </form>
+        {%- else -%}
+          <a class="button button--small button--outline" href="{{ upsell_product.url }}">
+            {{ 'product.choose_variant' | t }}
+          </a>
+        {%- endif -%}
+      {%- else -%}
+        <a class="button button--small button--outline" href="{{ upsell_product.url }}">
+          {{ 'product.sold_out' | t }}
+        </a>
+      {%- endif -%}
+    </div>
+  </li>
+{%- endif -%}

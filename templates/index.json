@@ -14,31 +14,24 @@
       "blocks": {
         "hero_badge": {
           "type": "badge",
-          "settings": {
-            "fallback_text": "Check today’s hours",
-            "open_text": "Open now until [[time]]",
-            "closed_text": "Closed right now"
-          }
+          "settings": {}
         },
         "hero_word_pull": {
           "type": "word",
           "settings": {
-            "text": "Pull.",
-            "color": ""
+            "text": "Pull."
           }
         },
         "hero_word_sip": {
           "type": "word",
           "settings": {
-            "text": "Sip.",
-            "color": ""
+            "text": "Sip."
           }
         },
         "hero_word_play": {
           "type": "word",
           "settings": {
-            "text": "Play.",
-            "color": ""
+            "text": "Play."
           }
         },
         "hero_text": {
@@ -51,7 +44,6 @@
           "type": "button",
           "settings": {
             "label": "Shop preorders",
-            "link": "",
             "style": "primary"
           }
         },
@@ -59,7 +51,6 @@
           "type": "button",
           "settings": {
             "label": "See what’s on",
-            "link": "",
             "style": "outline"
           }
         },
@@ -71,14 +62,7 @@
         },
         "hero_art": {
           "type": "image",
-          "settings": {
-            "alt": "Hexagon wall panels in red, grey and black, like the shop walls",
-            "hex_red": "#e4545b",
-            "hex_gray": "#b9bcc2",
-            "hex_dark": "#3a3633",
-            "hex_light": "#f7f3e8",
-            "hex_ink": "#25211d"
-          }
+          "settings": {}
         }
       },
       "block_order": [
@@ -92,16 +76,7 @@
         "hero_sticker",
         "hero_art"
       ],
-      "settings": {
-        "padding_top": 7.5,
-        "padding_bottom": 12.5,
-        "content_gap": 1.5,
-        "background": "#25211d",
-        "text_color": "#f7f3e8",
-        "accent_color": "#ffcb47",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "featured_preorder": {
       "type": "featured-preorder",
@@ -156,28 +131,7 @@
         "demo_lorcana",
         "demo_pokemon"
       ],
-      "settings": {
-        "padding_top": 0,
-        "padding_bottom": 4.5,
-        "content_gap": 1.8,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "heading_scale": 1,
-        "body_scale": 1,
-        "featured_product": "selling-plans-ski-wax",
-        "cta_label": "Reserve yours",
-        "collection": "",
-        "rail_add_label": "Add",
-        "all_label": "All",
-        "show_filters": true,
-        "show_sort": true,
-        "sort_release_label": "Release date",
-        "sort_price_label": "Price, low to high",
-        "demo_title": "Pokémon booster box",
-        "demo_price": "$145.00",
-        "demo_link": ""
-      }
+      "settings": {}
     },
     "how_it_works": {
       "type": "how-it-works",
@@ -223,17 +177,7 @@
         "step_2",
         "step_3"
       ],
-      "settings": {
-        "padding_top": 2.5,
-        "padding_bottom": 4.5,
-        "content_gap": 1.8,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "accent_color": "",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "game_picker": {
       "type": "game-picker",
@@ -248,7 +192,6 @@
           "type": "game",
           "settings": {
             "title": "Pokémon",
-            "link": "",
             "color": "red",
             "size": "large"
           }
@@ -257,7 +200,6 @@
           "type": "game",
           "settings": {
             "title": "One Piece",
-            "link": "",
             "color": "butter",
             "size": "wide"
           }
@@ -266,7 +208,6 @@
           "type": "game",
           "settings": {
             "title": "Magic",
-            "link": "",
             "color": "cobalt",
             "size": "small"
           }
@@ -275,7 +216,6 @@
           "type": "game",
           "settings": {
             "title": "Lorcana",
-            "link": "",
             "color": "powder",
             "size": "small"
           }
@@ -284,7 +224,6 @@
           "type": "game",
           "settings": {
             "title": "Yu-Gi-Oh!",
-            "link": "",
             "color": "tomato",
             "size": "wide"
           }
@@ -293,7 +232,6 @@
           "type": "game",
           "settings": {
             "title": "Supplies",
-            "link": "",
             "color": "surface",
             "size": "small"
           }
@@ -308,15 +246,7 @@
         "game_yugioh",
         "game_supplies"
       ],
-      "settings": {
-        "padding_top": 0,
-        "padding_bottom": 4.5,
-        "content_gap": 0.8,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "heading_scale": 1
-      }
+      "settings": {}
     },
     "cafe": {
       "type": "cafe",
@@ -347,7 +277,6 @@
           "type": "menu_item",
           "settings": {
             "name": "Drip coffee",
-            "note": "",
             "price": "$3.00"
           }
         },
@@ -355,7 +284,6 @@
           "type": "menu_item",
           "settings": {
             "name": "Latte",
-            "note": "",
             "price": "$5.00"
           }
         },
@@ -371,7 +299,6 @@
           "type": "menu_item",
           "settings": {
             "name": "Tres leches",
-            "note": "",
             "price": "$5.00"
           }
         }
@@ -386,18 +313,7 @@
         "drink_black_lightning",
         "food_tres_leches"
       ],
-      "settings": {
-        "padding_top": 5.6,
-        "padding_bottom": 7.5,
-        "content_gap": 1.5,
-        "background": "#2f43d9",
-        "text_color": "#f7f3e8",
-        "heading_color": "#ffcb47",
-        "menu_background": "#f7f3e8",
-        "menu_text": "#1f1810",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "events": {
       "type": "events",
@@ -420,11 +336,7 @@
             "day": "Sunday",
             "title": "Commander night",
             "description": "Casual Magic with your pod.",
-            "tag": "Free to play",
-            "link": "",
-            "date": "",
-            "hide_past": false,
-            "paused": false
+            "tag": "Free to play"
           }
         },
         "event_pokemon": {
@@ -433,11 +345,7 @@
             "day": "Weekly",
             "title": "Pokémon League",
             "description": "Play, trade and earn prizes.",
-            "tag": "Prizes",
-            "link": "",
-            "date": "",
-            "hide_past": false,
-            "paused": false
+            "tag": "Prizes"
           }
         },
         "event_one_piece": {
@@ -446,11 +354,7 @@
             "day": "Weekly",
             "title": "One Piece play",
             "description": "New players welcome, we’ll teach you.",
-            "tag": "All levels",
-            "link": "",
-            "date": "",
-            "hide_past": false,
-            "paused": false
+            "tag": "All levels"
           }
         },
         "proof_welcoming": {
@@ -489,17 +393,7 @@
         "proof_prizing",
         "proof_coffee"
       ],
-      "settings": {
-        "padding_top": 9.4,
-        "padding_bottom": 4.5,
-        "content_gap": 1.1,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "accent_color": "",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "rating": {
       "type": "rating",
@@ -521,17 +415,7 @@
         "rating_text",
         "rating_link"
       ],
-      "settings": {
-        "padding_top": 1.2,
-        "padding_bottom": 1.2,
-        "content_gap": 1.2,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "accent_color": "",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "visit": {
       "type": "visit",
@@ -544,15 +428,12 @@
         },
         "visit_map": {
           "type": "image",
-          "settings": {
-            "placeholder": "Map goes here. Add a static map image, or use the directions link."
-          }
+          "settings": {}
         },
         "visit_directions": {
           "type": "button",
           "settings": {
-            "label": "Get directions",
-            "link": ""
+            "label": "Get directions"
           }
         }
       },
@@ -561,17 +442,7 @@
         "visit_map",
         "visit_directions"
       ],
-      "settings": {
-        "padding_top": 4.5,
-        "padding_bottom": 4.5,
-        "content_gap": 1.4,
-        "background": "",
-        "text_color": "",
-        "heading_color": "",
-        "accent_color": "",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     },
     "newsletter": {
       "type": "newsletter",
@@ -593,17 +464,7 @@
         "newsletter_heading",
         "newsletter_text"
       ],
-      "settings": {
-        "padding_top": 3,
-        "padding_bottom": 3,
-        "content_gap": 1.2,
-        "background": "#ffcb47",
-        "text_color": "#25211d",
-        "heading_color": "#25211d",
-        "accent_color": "#f05a28",
-        "heading_scale": 1,
-        "body_scale": 1
-      }
+      "settings": {}
     }
   },
   "order": [

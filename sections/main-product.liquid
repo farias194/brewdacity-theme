@@ -161,6 +161,114 @@
         </div>
       {%- endform -%}
 
+      {%- comment -%}
+        Complete the setup: add-on products shown under the buy button.
+        Priority: product metafield (custom.upsell_products, product list),
+        then manual Upsell product blocks, then the section's upsell collection
+        (optionally filtered to products that share a game: tag).
+        Everything is captured first, so the whole block hides when there is
+        nothing eligible to show.
+      {%- endcomment -%}
+      {%- capture upsell_cards -%}
+        {%- liquid
+          assign upsell_limit = section.settings.upsell_limit | default: 3
+          assign shown_ids = '|'
+          assign cart_ids = '|'
+          assign cards_shown = 0
+
+          for item in cart.items
+            assign cart_ids = cart_ids | append: item.product_id | append: '|'
+          endfor
+
+          assign upsell_metafield = product.metafields.custom.upsell_products
+          assign meta_upsells = nil
+          if upsell_metafield != blank and upsell_metafield.type == 'list.product_reference'
+            assign meta_upsells = upsell_metafield.value
+          endif
+        -%}
+
+        {%- assign current_games = '' -%}
+        {%- if section.settings.upsell_match_game -%}
+          {%- capture current_games -%}{% render 'product-games', product: product %}{%- endcapture -%}
+          {%- assign current_games = current_games | strip -%}
+        {%- endif -%}
+
+        {%- if meta_upsells != blank -%}
+          {%- for upsell_product in meta_upsells -%}
+            {%- assign check = '|' | append: upsell_product.id | append: '|' -%}
+            {%- unless upsell_product.id == product.id or cart_ids contains check or shown_ids contains check or upsell_product.available == false -%}
+              {%- assign shown_ids = shown_ids | append: upsell_product.id | append: '|' -%}
+              {% render 'upsell-card', upsell_product: upsell_product %}
+              {%- assign cards_shown = cards_shown | plus: 1 -%}
+              {%- if cards_shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if cards_shown < upsell_limit -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'upsell_product' and block.settings.product != blank -%}
+              {%- assign upsell_product = block.settings.product -%}
+              {%- assign check = '|' | append: upsell_product.id | append: '|' -%}
+              {%- unless upsell_product.id == product.id or cart_ids contains check or shown_ids contains check or upsell_product.available == false -%}
+                {%- assign shown_ids = shown_ids | append: upsell_product.id | append: '|' -%}
+                {% render 'upsell-card', upsell_product: upsell_product, block: block, label: block.settings.label %}
+                {%- assign cards_shown = cards_shown | plus: 1 -%}
+                {%- if cards_shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if cards_shown < upsell_limit and section.settings.upsell_collection != blank -%}
+          {%- for upsell_product in section.settings.upsell_collection.products -%}
+            {%- assign check = '|' | append: upsell_product.id | append: '|' -%}
+            {%- unless upsell_product.id == product.id or cart_ids contains check or shown_ids contains check or upsell_product.available == false -%}
+              {%- assign game_ok = true -%}
+              {%- if current_games != blank -%}
+                {%- capture candidate_games -%}{% render 'product-games', product: upsell_product %}{%- endcapture -%}
+                {%- assign candidate_check = '|' | append: candidate_games | append: '|' -%}
+                {%- assign game_ok = false -%}
+                {%- assign current_game_list = current_games | split: '|' -%}
+                {%- for game in current_game_list -%}
+                  {%- assign game_value = game | strip -%}
+                  {%- if game_value != blank -%}
+                    {%- assign game_check = '|' | append: game_value | append: '|' -%}
+                    {%- if candidate_check contains game_check -%}
+                      {%- assign game_ok = true -%}
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endif -%}
+              {%- if game_ok -%}
+                {%- assign shown_ids = shown_ids | append: upsell_product.id | append: '|' -%}
+                {% render 'upsell-card', upsell_product: upsell_product %}
+                {%- assign cards_shown = cards_shown | plus: 1 -%}
+                {%- if cards_shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+              {%- endif -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- assign upsell_cards = upsell_cards | strip -%}
+
+      {%- if upsell_cards != blank -%}
+        <div class="product__upsell">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'upsell_heading' and block.settings.text != blank -%}
+              <h2 class="product__upsell-title" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</h2>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'upsell_text' and block.settings.text != blank -%}
+              <p class="product__upsell-text" {{ block.shopify_attributes }}>{{ block.settings.text | escape | newline_to_br }}</p>
+            {%- endif -%}
+          {%- endfor -%}
+          <ul class="upsell-list" role="list">{{ upsell_cards }}</ul>
+        </div>
+      {%- endif -%}
+
       {%- if section.settings.show_pickup_note and settings.pickup_note != blank -%}
         <div class="pickup-note product__pickup">
           <strong>{{ 'cart.pickup' | t }}</strong>
@@ -193,7 +301,80 @@
       "id": "show_description",
       "label": "Show product description",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Upsell"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "Upsell collection",
+      "info": "Used when a product has no custom.upsell_products metafield and no Upsell product blocks. Products already in the cart or out of stock are skipped."
+    },
+    {
+      "type": "range",
+      "id": "upsell_limit",
+      "label": "Maximum upsells",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "upsell_match_game",
+      "label": "Match the game tag",
+      "default": true,
+      "info": "When on, collection products only appear if they share a game: tag or the custom.game metafield with the current product."
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "upsell_heading",
+      "name": "Upsell heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Heading",
+          "default": "Don’t crack it naked"
+        }
+      ]
+    },
+    {
+      "type": "upsell_text",
+      "name": "Upsell text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Sleeves, a deck box and dice — so the pull stays mint."
+        }
+      ]
+    },
+    {
+      "type": "upsell_product",
+      "name": "Upsell product",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Optional, for example “Staff pick”."
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12
 }
 {% endschema %}
